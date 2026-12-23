@@ -2,6 +2,9 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { once } = require("node:events");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
 const { WebSocketServer } = require("ws");
 const { start } = require("../src/plugin");
 const { describe } = require("../src/draw");
@@ -75,4 +78,36 @@ test("key, dial and settings page", async () => {
   await until((m) => key(m) && key(m).includes("Sign in"));
   ws.close();
   server.close();
+});
+
+test("the settings page asks until the plugin answers", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const elements = {};
+  const sent = [];
+  let socket;
+  const page = {
+    window: {},
+    document: { getElementById: (id) => (elements[id] ??= {}) },
+    setInterval,
+    clearInterval,
+    WebSocket: class {
+      constructor() {
+        socket = this;
+      }
+      send(text) {
+        sent.push(JSON.parse(text));
+      }
+    },
+  };
+  const code = fs.readFileSync(path.join(__dirname, "../com.danferd13.homebattery.sdPlugin/ui/settings.js"), "utf8");
+  vm.runInNewContext(code, page);
+  page.window.connectElgatoStreamDeckSocket("1", "U", "registerPropertyInspector", "{}", '{"action":"A"}');
+  socket.onopen();
+  t.mock.timers.tick(3000); // the plugin has not connected yet
+  assert.deepEqual(sent.map((m) => m.event), ["registerPropertyInspector", ...Array(4).fill("sendToPlugin")]);
+  socket.onmessage({ data: JSON.stringify({ event: "sendToPropertyInspector", payload: { status: "signin" } }) });
+  t.mock.timers.tick(5000);
+  assert.equal(sent.length, 5);
+  assert.equal(elements.state.textContent, "Not signed in.");
+  assert.equal(elements.signin.hidden, false);
 });

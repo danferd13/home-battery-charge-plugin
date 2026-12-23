@@ -3,7 +3,7 @@
   "Name": "Home Battery Charge",
   "Description": "Shows how full your Powerwall is, and whether it is charging. Unofficial: not affiliated with Tesla.",
   "Author": "danferd13",
-  "Version": "0.3.0.0",
+  "Version": "0.3.1.0",
   "UUID": "com.danferd13.homebattery",
   "Icon": "imgs/plugin",
   "Category": "Home Battery Charge",

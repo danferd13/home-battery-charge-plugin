@@ -7,6 +7,9 @@ const { createReader, reason } = require("./reader");
 const { createWindows } = require("./windows");
 
 const POLL_MS = 60_000;
+// Connecting within a moment of being started, right after an install, can make the Stream Deck app
+// refuse the plugin as unexpected and restart it 30 seconds later.
+const START_MS = 500;
 const FRAME_MS = 700;
 const FLOW = { charging: "Charging", discharging: "Discharging" };
 
@@ -161,7 +164,7 @@ if (require.main === module) {
   const windows = createWindows(path.join(__dirname, "..", "helper"));
   const dir = path.join(process.env.LOCALAPPDATA, "HomeBatteryCharge");
   const reader = createReader({ dir, tesla: createTesla(), vault: windows });
-  start(process.argv, { reader, openWindow: windows.openWindow });
+  setTimeout(() => start(process.argv, { reader, openWindow: windows.openWindow }), START_MS);
 }
 
 module.exports = { start };
