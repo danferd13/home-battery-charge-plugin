@@ -1,8 +1,8 @@
 # Home Battery Charge
 
-Shows how full your Tesla Powerwall is on a key or dial of an **Elgato Stream Deck** or a **Cooler Master MasterHUB**.
+Shows how full your Tesla Powerwall is, and whether it is charging, on a key or dial of an **Elgato Stream Deck** or a **Cooler Master MasterHUB**.
 
-![Three keys showing 64%, 31% and 9%](docs/keys.png)
+![Three keys: 64% and charging, 31% and discharging, 9% and idle](docs/keys.png)
 
 > **Unofficial.** This project is not affiliated with, endorsed by or supported by Tesla, Elgato, Cooler Master or HubDeck.
 > It uses a Tesla connection that Tesla does not offer to outside apps, so **Tesla could stop it working at any time**.
@@ -35,6 +35,8 @@ If you use both devices on one PC, you only need to sign in once.
 ## What it shows
 
 - The battery is green from 40%, amber from 15% and red below that.
+- Green arrows moving up mean it is charging. Amber arrows moving down mean it is discharging. With no arrows, less than 100 watts is flowing.
+- On a dial, it says Charging or Discharging instead.
 - It updates once a minute. Press the key to refresh it.
 - If Tesla can't be reached for five minutes, the key turns grey and shows how old the reading is.
 - **Sign in** means there is no working sign-in. Press the key, or use the button in its settings.

@@ -33,7 +33,7 @@ afterEach(() => {
 test("reads, then answers from the saved reading", async () => {
   await seed();
   const r = await reader.read();
-  assert.deepEqual([r.status, r.percent], ["ok", 64.3]);
+  assert.deepEqual([r.status, r.percent, r.watts], ["ok", 64.3, -2346]);
   const n = s.log.length;
   await make().read();
   assert.equal(s.log.length, n);

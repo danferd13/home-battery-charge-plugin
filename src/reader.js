@@ -123,7 +123,7 @@ function createReader({ dir, tesla, vault }) {
 
   const waiting = (last, now) => last.next > now && last.next - now <= MAX_WAIT;
 
-  /** { status: "ok" | "offline" | "signin", percent, time, why } */
+  /** { status: "ok" | "offline" | "signin", percent, watts, time, why } */
   async function read(now = Date.now() / 1000) {
     let last = lastReading();
     if (waiting(last, now)) return last;
@@ -134,13 +134,14 @@ function createReader({ dir, tesla, vault }) {
       try {
         const signin = await loadSignIn();
         if (!signin) return { status: "signin" };
-        const percent = await fetchCharge(signin);
-        result = { status: "ok", percent, time: Math.floor(now), fails: 0, next: now + FRESH };
+        const charge = await fetchCharge(signin);
+        result = { status: "ok", ...charge, time: Math.floor(now), fails: 0, next: now + FRESH };
       } catch (error) {
         const fails = (last.fails || 0) + 1;
         result = {
           status: error instanceof SignInNeeded ? "signin" : "offline",
           percent: last.percent,
+          watts: last.watts,
           time: last.time,
           fails,
           next: now + Math.min(FRESH * 2 ** (fails - 1), MAX_WAIT),
@@ -164,10 +165,10 @@ function createReader({ dir, tesla, vault }) {
       if (site === null) return { status: "nobattery" };
       // Renew once now, so a renewal Tesla refuses shows here and not hours later.
       token = await tesla.renew(token.refresh);
-      const percent = await tesla.charge(site, token.access);
+      const charge = await tesla.charge(site, token.access);
       await saveSignIn({ token, site });
       const now = Date.now() / 1000;
-      const result = { status: "ok", percent, time: Math.floor(now), fails: 0, next: now + FRESH };
+      const result = { status: "ok", ...charge, time: Math.floor(now), fails: 0, next: now + FRESH };
       await write(files.reading, JSON.stringify(result));
       return result;
     });

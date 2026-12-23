@@ -23,7 +23,7 @@ async function fakeTesla() {
       if (h.authorization !== `Bearer AT${s.n}`) return answer(401, {});
       if (s.code) return answer(s.code, { error: "site 999" });
       if (path === "/api/1/products") return answer(200, { response: s.products });
-      answer(200, { response: { percentage_charged: 64.27 } });
+      answer(200, { response: { percentage_charged: 64.27, battery_power: -2345.6 } });
     });
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));

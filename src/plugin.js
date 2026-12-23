@@ -1,12 +1,14 @@
 // Home battery charge on a Stream Deck key or dial. Also runs in HubDeck on a MasterHUB.
 const path = require("node:path");
 const WebSocket = require("ws");
-const { describe, svg, COLORS } = require("./draw");
+const { describe, svg, COLORS, FRAMES } = require("./draw");
 const { createTesla } = require("./tesla");
 const { createReader, reason } = require("./reader");
 const { createWindows } = require("./windows");
 
 const POLL_MS = 60_000;
+const FRAME_MS = 700;
+const FLOW = { charging: "Charging", discharging: "Discharging" };
 
 const PROBLEMS = {
   cancelled: "The window was closed before sign-in finished.",
@@ -22,6 +24,8 @@ function start(argv, { reader, openWindow, exit = process.exit }) {
   const pages = new Map(); // context -> action, for each open settings page
   let last = null;
   let running = false;
+  let frame = 0;
+  let motion = null; // the timer, only while an arrow has to move
   let signingIn = false;
   let problem = "";
 
@@ -33,26 +37,43 @@ function start(argv, { reader, openWindow, exit = process.exit }) {
     const view = describe(last);
     if (shown.get(context) === "Encoder") {
       const payload = {
-        title: view.note || "Home battery",
+        title: view.note || FLOW[view.flow] || "Home battery",
         value: view.word || `${view.shown}%`,
         indicator: { value: view.shown || 0, bar_fill_c: view.color || COLORS.old },
       };
       send({ event: "setFeedback", context, payload });
     } else {
-      const image = "data:image/svg+xml;base64," + Buffer.from(svg(view)).toString("base64");
+      const image = "data:image/svg+xml;base64," + Buffer.from(svg(view, frame)).toString("base64");
       send({ event: "setImage", context, payload: { image, target: 0 } });
+    }
+  };
+
+  const move = () => {
+    const keys = [...shown].filter(([, controller]) => controller !== "Encoder");
+    const moving = keys.length > 0 && Boolean(describe(last).flow);
+    if (moving && !motion) {
+      motion = setInterval(() => {
+        frame = (frame + 1) % FRAMES;
+        for (const [context, controller] of shown) if (controller !== "Encoder") draw(context);
+        move(); // stops when the reading gets old
+      }, FRAME_MS);
+      motion.unref();
+    } else if (!moving && motion) {
+      clearInterval(motion);
+      motion = null;
     }
   };
 
   const tellPages = () => {
     const { status, percent, time, why } = last || {};
-    const payload = { status: status || "loading", percent, time, why, signingIn, problem };
+    const payload = { status: status || "loading", percent, flow: describe(last).flow, time, why, signingIn, problem };
     for (const [context, action] of pages) send({ event: "sendToPropertyInspector", action, context, payload });
   };
 
   const show = (reading) => {
     last = reading;
     for (const context of shown.keys()) draw(context);
+    move();
     tellPages();
   };
 
@@ -109,9 +130,11 @@ function start(argv, { reader, openWindow, exit = process.exit }) {
     if (event === "willAppear") {
       shown.set(context, payload?.controller || "Keypad");
       draw(context);
+      move();
       poll();
     } else if (event === "willDisappear") {
       shown.delete(context);
+      move();
     } else if (event === "keyDown" || event === "dialDown") {
       if (last?.status === "signin") signIn();
       else poll();

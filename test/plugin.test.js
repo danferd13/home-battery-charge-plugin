@@ -7,7 +7,10 @@ const { start } = require("../src/plugin");
 const { describe } = require("../src/draw");
 
 test("what the key says", () => {
-  assert.deepEqual(describe({ status: "ok", percent: 63.6, time: 1000 }, 1010), { shown: 64, color: "#34c759", note: "" });
+  assert.deepEqual(describe({ status: "ok", percent: 63.6, time: 1000 }, 1010), { shown: 64, color: "#34c759", note: "", flow: "" });
+  const flow = (watts, age = 0) => describe({ status: "ok", percent: 50, watts, time: 1000 }, 1000 + age).flow;
+  assert.deepEqual([flow(-2000), flow(2000), flow(-99), flow(99), flow(null), flow(undefined)], ["charging", "discharging", "", "", "", ""]);
+  assert.equal(flow(-2000, 600), ""); // too old to say
   assert.equal(describe({ status: "offline", percent: 50, time: 0 }, 600).note, "10 min ago");
   assert.equal(describe({ status: "signin", percent: 50 }).word, "Sign in");
   assert.equal(describe({ status: "offline" }).word, "No data");
@@ -56,6 +59,18 @@ test("key, dial and settings page", async () => {
   tell({ event: "keyDown", context: "K" }); // pressing a key that says "Sign in" also signs in
   await until((m) => m.event === "setFeedback" && m.payload.value === "64%");
   await until(page((p) => p.status === "ok" && !p.problem));
+  const pictures = () => got.filter((m) => m.event === "setImage").map((m) => m.payload.image);
+  const pause = () => new Promise((r) => setTimeout(r, 2400));
+  got.length = 0;
+  await pause();
+  assert.equal(got.length, 0, "still while idle");
+  state = { ...ok, watts: -2000 };
+  tell({ event: "dialDown", context: "D" });
+  await until((m) => m.event === "setFeedback" && m.payload.title === "Charging");
+  got.length = 0;
+  await pause();
+  assert.equal(new Set(pictures()).size, 3, "moves while charging");
+  assert.ok(got.every((m) => m.event === "setImage" && m.context === "K") && got.length <= 4);
   tell({ event: "sendToPlugin", action: "A", context: "K", payload: { do: "signout" } });
   await until((m) => key(m) && key(m).includes("Sign in"));
   ws.close();

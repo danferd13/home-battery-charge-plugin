@@ -1,11 +1,11 @@
 // The settings page. It only shows what the plugin tells it, and passes on the two buttons.
 const $ = (id) => document.getElementById(id);
 
-function render({ status, percent, time, why, signingIn, problem }) {
+function render({ status, percent, flow, time, why, signingIn, problem }) {
   const signedIn = status === "ok" || status === "offline";
   let text = "Checking ...";
   if (signingIn) text = "Finish signing in, in the window that opened.";
-  else if (status === "ok") text = `Signed in. Charge ${Math.round(percent)}%.`;
+  else if (status === "ok") text = `Signed in. Charge ${Math.round(percent)}%${flow ? `, ${flow}` : ""}.`;
   else if (status === "offline")
     text =
       "No answer from Tesla right now" +

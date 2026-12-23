@@ -120,12 +120,13 @@ function createTesla({ auth = "https://auth.tesla.com", api = "https://owner-api
     return products.find((p) => p.resource_type === "battery" && p.energy_site_id)?.energy_site_id ?? null;
   }
 
-  /** Charge from 0 to 100, as the Tesla app shows it. */
+  /** percent: 0 to 100, as the Tesla app shows it. watts: above 0 while the battery discharges, below 0 while it charges. */
   async function charge(site, access) {
     const live = await get(`/api/1/energy_sites/${encodeURIComponent(site)}/live_status`, access);
     const percent = live?.percentage_charged;
     if (typeof percent !== "number" || !Number.isFinite(percent)) throw new Error("no charge level in the answer");
-    return Math.round(percent * 10) / 10;
+    const watts = Number.isFinite(live.battery_power) ? Math.round(live.battery_power) : null;
+    return { percent: Math.round(percent * 10) / 10, watts };
   }
 
   return { newSignIn, codeFrom, exchange, renew, findSite, charge };
