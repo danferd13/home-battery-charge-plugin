@@ -5,7 +5,7 @@
   "license": "MIT",
   "engines": { "node": ">=20.11" },
   "scripts": {
-    "test": "node --test test/*.test.js",
+    "test": "node --test test/plugin.test.js test/reader.test.js test/windows.test.js",
     "build": "node scripts/build.mjs",
     "pack": "npm run build && streamdeck pack com.danferd13.homebattery.sdPlugin --output dist --force && node scripts/rename.mjs"
   },
