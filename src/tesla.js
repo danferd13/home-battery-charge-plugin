@@ -32,6 +32,7 @@ function request(origin, method, path, { headers = {}, body } = {}) {
     const stream = session.request({
       ":method": method,
       ":path": path,
+      ":authority": new URL(origin).host, // Node adds ":443", which Tesla answers with 404
       accept: "application/json",
       "user-agent": "home-battery-charge",
       ...headers,
