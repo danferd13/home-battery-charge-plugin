@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Home Battery Charge</title>
+    <style>
+      body { margin: 0; padding: 12px 14px; background: #2d2d2d; color: #d8d8d8; font: 13px/1.45 "Segoe UI", Arial, sans-serif; }
+      #state { margin: 0 0 10px; font-size: 14px; color: #fff; }
+      #problem { margin: 0 0 10px; color: #ffb4a8; }
+      #problem:empty { display: none; }
+      button { font: inherit; padding: 7px 14px; border: 1px solid #6a6a6a; border-radius: 5px; background: #444; color: #fff; cursor: pointer; }
+      button:hover { background: #555; }
+      button:focus-visible { outline: 2px solid #7ab8ff; outline-offset: 2px; }
+      button:disabled { opacity: 0.5; cursor: default; }
+      [hidden] { display: none; }
+      .notes { margin-top: 14px; padding-top: 10px; border-top: 1px solid #484848; font-size: 12px; color: #b4b4b4; }
+      .notes p { margin: 0 0 8px; }
+    </style>
+  </head>
+  <body>
+    <p id="state" role="status">Connecting ...</p>
+    <p id="problem" role="alert"></p>
+    <button id="signin" hidden>Sign in to Tesla</button>
+    <button id="signout" hidden>Sign out</button>
+    <div class="notes">
+      <p>Unofficial. Not affiliated with Tesla, and Tesla could stop it working at any time.</p>
+      <p>
+        You sign in on Tesla's own page, so this plugin never sees your password. The sign-in it saves covers your whole
+        Tesla account. It is encrypted for your Windows user, stays on this PC and is only sent to Tesla. The plugin only
+        reads your battery's charge.
+      </p>
+    </div>
+    <script src="settings.js"></script>
+  </body>
+</html>

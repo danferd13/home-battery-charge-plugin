@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.sdPlugin/bin/
+*.sdPlugin/helper/*.dll
+*.sdPlugin/helper/win-*/
+*.sdPlugin/licenses/

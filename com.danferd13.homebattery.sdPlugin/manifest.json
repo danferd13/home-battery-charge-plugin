@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "Home Battery Charge",
+  "Description": "Shows how full your Powerwall is. Unofficial: not affiliated with Tesla.",
+  "Author": "danferd13",
+  "Version": "0.2.0.0",
+  "UUID": "com.danferd13.homebattery",
+  "Icon": "imgs/plugin",
+  "Category": "Home Battery Charge",
+  "CategoryIcon": "imgs/action",
+  "CodePath": "bin/plugin.js",
+  "PropertyInspectorPath": "ui/settings.html",
+  "Nodejs": {
+    "Version": "20"
+  },
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "6.5"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Actions": [
+    {
+      "UUID": "com.danferd13.homebattery.level",
+      "Name": "Battery charge",
+      "Tooltip": "How full your Powerwall is. Press to refresh.",
+      "Icon": "imgs/action",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$B1",
+        "Icon": "imgs/action",
+        "TriggerDescription": {
+          "Push": "Refresh"
+        }
+      },
+      "DisableAutomaticStates": true,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key"
+        }
+      ]
+    }
+  ]
+}

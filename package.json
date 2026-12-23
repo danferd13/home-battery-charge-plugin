@@ -1,0 +1,14 @@
+{
+  "name": "home-battery-charge-plugin",
+  "version": "0.2.0",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=20.11" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "node scripts/build.mjs",
+    "pack": "npm run build && streamdeck pack com.danferd13.homebattery.sdPlugin --output dist --force && node scripts/rename.mjs"
+  },
+  "dependencies": { "ws": "8.18.0" },
+  "devDependencies": { "@elgato/cli": "1.10.8", "esbuild": "0.24.0", "fflate": "0.8.2" }
+}

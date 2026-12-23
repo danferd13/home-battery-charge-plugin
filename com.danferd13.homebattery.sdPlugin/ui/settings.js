@@ -1,0 +1,38 @@
+// The settings page. It only shows what the plugin tells it, and passes on the two buttons.
+const $ = (id) => document.getElementById(id);
+
+function render({ status, percent, time, why, signingIn, problem }) {
+  const signedIn = status === "ok" || status === "offline";
+  let text = "Checking ...";
+  if (signingIn) text = "Finish signing in, in the window that opened.";
+  else if (status === "ok") text = `Signed in. Charge ${Math.round(percent)}%.`;
+  else if (status === "offline")
+    text =
+      "No answer from Tesla right now" +
+      (why ? ` (${why})` : "") +
+      ". It will keep trying." +
+      (time ? ` Last reading ${new Date(time * 1000).toLocaleString()}.` : "");
+  else if (status === "signin") text = "Not signed in.";
+  $("state").textContent = text;
+  $("problem").textContent = problem || "";
+  $("signin").hidden = signedIn;
+  $("signin").disabled = signingIn;
+  $("signout").hidden = !signedIn || signingIn;
+}
+
+// Called by the Stream Deck app and by HubDeck once the page has loaded.
+window.connectElgatoStreamDeckSocket = (port, uuid, registerEvent, info, actionInfo) => {
+  const { action } = JSON.parse(actionInfo);
+  const ws = new WebSocket(`ws://127.0.0.1:${port}`);
+  const ask = (what) => ws.send(JSON.stringify({ event: "sendToPlugin", action, context: uuid, payload: { do: what } }));
+  ws.onopen = () => {
+    ws.send(JSON.stringify({ event: registerEvent, uuid }));
+    ask("status");
+  };
+  ws.onmessage = ({ data }) => {
+    const message = JSON.parse(data);
+    if (message.event === "sendToPropertyInspector") render(message.payload);
+  };
+  $("signin").onclick = () => ask("signin");
+  $("signout").onclick = () => ask("signout");
+};
