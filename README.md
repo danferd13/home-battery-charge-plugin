@@ -2,7 +2,7 @@
 
 Shows how full your Tesla Powerwall is, and how much power is going in or out, on a key or dial of an **Elgato Stream Deck** or a **Cooler Master MasterHUB**.
 
-![Four keys: 64% and charging, 31% and discharging, 2.3 kW charging, 1.4 kW discharging](docs/keys.gif)
+![Battery charge and Battery power keys while charging, discharging and idle](docs/keys.gif)
 
 > **Unofficial.** This project is not affiliated with, endorsed by or supported by Tesla, Elgato, Cooler Master or HubDeck.
 > It uses a Tesla connection that Tesla does not offer to outside apps, so **Tesla could stop it working at any time**.
