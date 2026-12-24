@@ -2,7 +2,7 @@
 
 Shows how full your Tesla Powerwall is, and how much power is going in or out, on a key or dial of an **Elgato Stream Deck** or a **Cooler Master MasterHUB**.
 
-![Four keys: 64% and charging, 31% and discharging, 2.3 kW charging, 1.4 kW discharging](docs/keys.png)
+![Four keys: 64% and charging, 31% and discharging, 2.3 kW charging, 1.4 kW discharging](docs/keys.gif)
 
 > **Unofficial.** This project is not affiliated with, endorsed by or supported by Tesla, Elgato, Cooler Master or HubDeck.
 > It uses a Tesla connection that Tesla does not offer to outside apps, so **Tesla could stop it working at any time**.
@@ -32,18 +32,19 @@ The MasterHUB runs this plugin through [HubDeck](https://github.com/Przemotar/hu
 
 If you use both devices on one PC, you only need to sign in once.
 
+To update, install the newer file over the old one. Your sign-in is kept.
+
 ## What it shows
 
 There are two actions, and you can use both:
 
-- **Battery charge** shows the percentage. A setting adds the power in kW under it.
+- **Battery charge** shows the percentage. The battery is green from 40%, amber from 15% and red below that. To see the power as well, tick **Also show the power in kW on this key** in its settings.
 - **Battery power** shows how many kilowatts are going into or out of the battery.
 
 On both:
 
-- The battery is green from 40%, amber from 15% and red below that.
 - Green arrows moving up mean it is charging. Amber arrows moving down mean it is discharging. With no arrows, less than 100 watts is flowing.
-- On a dial, it says Charging or Discharging instead.
+- A dial has no arrows. It says Charging or Discharging instead.
 - It updates once a minute. Press the key to refresh it.
 - If Tesla can't be reached for five minutes, the key turns grey and shows how old the reading is.
 - **Sign in** means there is no working sign-in. Press the key, or use the button in its settings.
@@ -68,6 +69,8 @@ Please read this before you sign in.
 | "Windows is missing the WebView2 Runtime" | Install the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) from Microsoft. Windows 11 already has it. |
 | "No data", or a grey key | Check that the Tesla app shows your Powerwall. The plugin tries again by itself, at most 15 minutes apart. |
 | "Tesla sign-in did not finish (HTTP 403)" | Tesla refused the connection. Try later, and look in this project's issues. |
+| The settings stay on "Connecting ..." | Wait half a minute after installing, or click another key and then this one again. |
+| An update says files are in use | Close any open Tesla sign-in window, or restart the PC, then install again. |
 | Nothing happens in HubDeck | Install Node.js 20 or newer, then restart HubDeck. |
 
 When you report a problem, never post your Tesla email, password, or anything from the `HomeBatteryCharge` folder.
