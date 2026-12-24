@@ -1,9 +1,9 @@
 {
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
   "Name": "Home Battery Charge",
-  "Description": "Shows how full your Powerwall is, and whether it is charging. Unofficial: not affiliated with Tesla.",
+  "Description": "Shows how full your Powerwall is, and the power going in or out. Unofficial: not affiliated with Tesla.",
   "Author": "danferd13",
-  "Version": "0.3.2.0",
+  "Version": "0.4.0.0",
   "UUID": "com.danferd13.homebattery",
   "Icon": "imgs/plugin",
   "Category": "Home Battery Charge",
@@ -45,6 +45,30 @@
       "States": [
         {
           "Image": "imgs/key"
+        }
+      ]
+    },
+    {
+      "UUID": "com.danferd13.homebattery.power",
+      "Name": "Battery power",
+      "Tooltip": "How much power is going into or out of your Powerwall, in kW. Press to refresh.",
+      "Icon": "imgs/power",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$B1",
+        "Icon": "imgs/power",
+        "TriggerDescription": {
+          "Push": "Refresh"
+        }
+      },
+      "DisableAutomaticStates": true,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/powerkey"
         }
       ]
     }

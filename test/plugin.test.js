@@ -10,10 +10,12 @@ const { start } = require("../src/plugin");
 const { describe } = require("../src/draw");
 
 test("what the key says", () => {
-  assert.deepEqual(describe({ status: "ok", percent: 63.6, time: 1000 }, 1010), { shown: 64, color: "#34c759", note: "", flow: "" });
+  assert.deepEqual(describe({ status: "ok", percent: 63.6, time: 1000 }, 1010), { shown: 64, color: "#34c759", note: "", flow: "", kw: null });
   const flow = (watts, age = 0) => describe({ status: "ok", percent: 50, watts, time: 1000 }, 1000 + age).flow;
   assert.deepEqual([flow(-2000), flow(2000), flow(-99), flow(99), flow(null), flow(undefined)], ["charging", "discharging", "", "", "", ""]);
   assert.equal(flow(-2000, 600), ""); // too old to say
+  const kw = (watts) => describe({ status: "ok", percent: 50, watts, time: 1000 }, 1000).kw;
+  assert.deepEqual([kw(-2345), kw(11520), kw(60), kw(null)], ["2.3", "11.5", "0", null]);
   assert.equal(describe({ status: "offline", percent: 50, time: 0 }, 600).note, "10 min ago");
   assert.equal(describe({ status: "signin", percent: 50 }).word, "Sign in");
   assert.equal(describe({ status: "offline" }).word, "No data");
@@ -79,6 +81,16 @@ test("key, dial and settings page", async () => {
   state = { ...ok, watts: -2000 };
   tell({ event: "dialDown", context: "D" });
   await until((m) => m.event === "setFeedback" && m.payload.title === "Charging");
+  tell({ event: "didReceiveSettings", action: "A", context: "K", payload: { settings: { power: true } } });
+  await until((m) => m.context === "K" && key(m) && key(m).includes("2.0 kW"));
+  tell({ event: "willAppear", action: "com.danferd13.homebattery.power", context: "PD", payload: { controller: "Encoder" } });
+  await until((m) => m.context === "PD" && m.payload.value === "2.0 kW" && m.payload.title === "Charging");
+  tell({ event: "willDisappear", context: "PD" });
+  tell({ event: "willAppear", action: "com.danferd13.homebattery.power", context: "P", payload: { controller: "Keypad" } });
+  await until((m) => m.context === "P" && key(m) && key(m).includes("Charging") && key(m).includes("2.0"));
+  tell({ event: "willDisappear", context: "P" });
+  await until((m) => m.context === "K");
+  await new Promise((r) => setTimeout(r, 200));
   got.length = 0;
   await pause();
   assert.equal(new Set(pictures()).size, 3, "moves while charging");

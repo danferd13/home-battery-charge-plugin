@@ -22,7 +22,9 @@ function render({ status, percent, flow, time, why, signingIn, problem }) {
 
 // Called by the Stream Deck app and by HubDeck once the page has loaded.
 window.connectElgatoStreamDeckSocket = (port, uuid, registerEvent, info, actionInfo) => {
-  const { action } = JSON.parse(actionInfo);
+  const { action, payload } = JSON.parse(actionInfo);
+  $("option").hidden = action !== "com.danferd13.homebattery.level";
+  $("power").checked = payload?.settings?.power === true;
   const ws = new WebSocket(`ws://127.0.0.1:${port}`);
   let asking;
   const ask = (what) => ws.send(JSON.stringify({ event: "sendToPlugin", action, context: uuid, payload: { do: what } }));
@@ -40,6 +42,8 @@ window.connectElgatoStreamDeckSocket = (port, uuid, registerEvent, info, actionI
     clearInterval(asking);
     render(message.payload);
   };
+  $("power").onchange = () =>
+    ws.send(JSON.stringify({ event: "setSettings", action, context: uuid, payload: { power: $("power").checked } }));
   $("signin").onclick = () => ask("signin");
   $("cancel").onclick = () => ask("cancel");
   $("signout").onclick = () => ask("signout");

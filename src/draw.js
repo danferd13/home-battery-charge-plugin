@@ -16,7 +16,8 @@ function describe(reading, now = Date.now() / 1000) {
     mins < 60 ? `${mins} min ago` : mins < 2880 ? `${Math.floor(mins / 60)} h ago` : `${Math.floor(mins / 1440)} days ago`;
   // Tesla counts power out of the battery as positive, power into it as negative.
   const flow = old || !(Math.abs(watts) >= IDLE_WATTS) ? "" : watts < 0 ? "charging" : "discharging";
-  return { shown, color, note: old ? ago : "", flow };
+  const kw = Number.isFinite(watts) ? (flow || old ? (Math.abs(watts) / 1000).toFixed(1) : "0") : null;
+  return { shown, color, note: old ? ago : "", flow, kw };
 }
 
 const FRAMES = 3;
@@ -35,26 +36,49 @@ function arrows(flow, frame) {
     .join("");
 }
 
-function svg({ word, shown, color, note, flow }, frame = 0) {
-  const text = (y, size, fill, s, x = 72) =>
-    `<text x="${x}" y="${y}" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="${size}" fill="${fill}" text-anchor="middle">${s}</text>`;
+const text = (y, size, fill, s, x = 72) =>
+  `<text x="${x}" y="${y}" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="${size}" fill="${fill}" text-anchor="middle">${s}</text>`;
+
+const picture = (body) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">` +
+  `<rect width="144" height="144" fill="#14171c"/>${body}</svg>`;
+
+const FLOW = { charging: "Charging", discharging: "Discharging" };
+
+/** The charge key. withPower adds the kilowatts under the percentage while power flows. */
+function svg({ word, shown, color, note, flow, kw }, frame = 0, withPower = false) {
   const width = word ? 0 : Math.round((shown / 100) * 92);
   const body = word
     ? text(112, 24, "#ffffff", word)
     : note
       ? text(106, 36, "#b5bac2", `${shown}%`) + text(131, 18, "#b5bac2", note)
-      : flow
+      : flow && withPower
+        ? text(103, shown === 100 ? 34 : 38, "#ffffff", `${shown}%`, 57) +
+          text(132, 24, "#ffffff", `${kw} kW`, 57) +
+          arrows(flow, frame)
+        : flow
         ? text(114, shown === 100 ? 36 : 42, "#ffffff", `${shown}%`, 57) + arrows(flow, frame)
         : text(116, 42, "#ffffff", `${shown}%`);
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">` +
-    `<rect width="144" height="144" fill="#14171c"/>` +
+  return picture(
     `<rect x="18" y="20" width="102" height="44" rx="9" fill="none" stroke="#e8eaed" stroke-width="4"/>` +
     `<rect x="123" y="33" width="7" height="18" rx="3" fill="#e8eaed"/>` +
     (width ? `<rect x="23" y="25" width="${width}" height="34" rx="5" fill="${color}"/>` : "") +
-    body +
-    `</svg>`
+    body,
   );
 }
 
-module.exports = { describe, svg, COLORS, FRAMES };
+/** The power key: kilowatts into or out of the battery. */
+function powerSvg({ word, note, flow, kw }, frame = 0) {
+  if (word || kw === null) return picture(text(82, 24, "#ffffff", word || "No data"));
+  if (note) return picture(text(70, 44, "#b5bac2", kw) + text(98, 22, "#b5bac2", "kW") + text(128, 18, "#b5bac2", note));
+  if (!flow) return picture(text(34, 20, "#b5bac2", "Idle") + text(90, 48, "#ffffff", kw) + text(122, 24, "#b5bac2", "kW"));
+  const color = flow === "charging" ? COLORS.high : COLORS.mid;
+  return picture(
+    text(34, 20, color, FLOW[flow]) +
+      text(96, kw.length > 3 ? 42 : 48, "#ffffff", kw, 58) +
+      text(124, 24, "#b5bac2", "kW", 58) +
+      arrows(flow, frame),
+  );
+}
+
+module.exports = { describe, svg, powerSvg, COLORS, FRAMES, FLOW };

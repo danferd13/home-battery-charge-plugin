@@ -11,6 +11,7 @@
       button { font: inherit; padding: 7px 14px; border: 1px solid #6a6a6a; border-radius: 5px; background: #444; color: #fff; cursor: pointer; }
       button:hover { background: #555; }
       button:focus-visible { outline: 2px solid #7ab8ff; outline-offset: 2px; }
+      label { display: block; margin-top: 12px; }
       [hidden] { display: none; }
       .notes { margin-top: 14px; padding-top: 10px; border-top: 1px solid #484848; font-size: 12px; color: #b4b4b4; }
       .notes p { margin: 0 0 8px; }
@@ -22,12 +23,13 @@
     <button id="signin" hidden>Sign in to Tesla</button>
     <button id="cancel" hidden>Cancel</button>
     <button id="signout" hidden>Sign out</button>
+    <label id="option" hidden><input id="power" type="checkbox" /> Also show the power in kW on this key</label>
     <div class="notes">
       <p>Unofficial. Not affiliated with Tesla, and Tesla could stop it working at any time.</p>
       <p>
         You sign in on Tesla's own page, so this plugin never sees your password. The sign-in it saves covers your whole
         Tesla account. It is encrypted for your Windows user, stays on this PC and is only sent to Tesla. The plugin only
-        reads your battery's charge and whether it is charging.
+        reads your battery's charge and the power going in or out.
       </p>
     </div>
     <script src="settings.js"></script>

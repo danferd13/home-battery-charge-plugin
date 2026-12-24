@@ -1,8 +1,8 @@
 # Home Battery Charge
 
-Shows how full your Tesla Powerwall is, and whether it is charging, on a key or dial of an **Elgato Stream Deck** or a **Cooler Master MasterHUB**.
+Shows how full your Tesla Powerwall is, and how much power is going in or out, on a key or dial of an **Elgato Stream Deck** or a **Cooler Master MasterHUB**.
 
-![Three keys: 64% and charging, 31% and discharging, 9% and idle](docs/keys.png)
+![Four keys: 64% and charging, 31% and discharging, 2.3 kW charging, 1.4 kW discharging](docs/keys.png)
 
 > **Unofficial.** This project is not affiliated with, endorsed by or supported by Tesla, Elgato, Cooler Master or HubDeck.
 > It uses a Tesla connection that Tesla does not offer to outside apps, so **Tesla could stop it working at any time**.
@@ -19,7 +19,7 @@ You need Windows 10 or 11, and a Tesla account that shows your Powerwall in the 
 You need the Stream Deck app, version 6.5 or newer.
 
 1. Double-click the downloaded file and confirm the install.
-2. In the Stream Deck app, find **Home Battery Charge** in the list on the right. Drag **Battery charge** onto a key, or onto a dial on a Stream Deck +.
+2. In the Stream Deck app, find **Home Battery Charge** in the list on the right. Drag **Battery charge** or **Battery power** onto a key, or onto a dial on a Stream Deck +.
 3. Click that key. Below the deck, press **Sign in to Tesla** and sign in.
 
 ### Cooler Master MasterHUB
@@ -27,12 +27,19 @@ You need the Stream Deck app, version 6.5 or newer.
 The MasterHUB runs this plugin through [HubDeck](https://github.com/Przemotar/hubdeck), a free app that replaces the MasterHUB's own software. Quit the official MasterHUB app first, because two apps can't drive the deck at once. HubDeck also needs [Node.js](https://nodejs.org) 20 or newer to run plugins like this one.
 
 1. In HubDeck, open **Settings > Plugins** and pick the downloaded file, or drop the file onto HubDeck's window.
-2. Give a key or the dial the action **Battery charge**.
+2. Give a key or the dial the action **Battery charge** or **Battery power**.
 3. In that key's settings, press **Sign in to Tesla** and sign in.
 
 If you use both devices on one PC, you only need to sign in once.
 
 ## What it shows
+
+There are two actions, and you can use both:
+
+- **Battery charge** shows the percentage. A setting adds the power in kW under it.
+- **Battery power** shows how many kilowatts are going into or out of the battery.
+
+On both:
 
 - The battery is green from 40%, amber from 15% and red below that.
 - Green arrows moving up mean it is charging. Amber arrows moving down mean it is discharging. With no arrows, less than 100 watts is flowing.

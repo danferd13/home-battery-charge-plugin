@@ -1,7 +1,7 @@
 // Home battery charge on a Stream Deck key or dial. Also runs in HubDeck on a MasterHUB.
 const path = require("node:path");
 const WebSocket = require("ws");
-const { describe, svg, COLORS, FRAMES } = require("./draw");
+const { describe, svg, powerSvg, COLORS, FRAMES, FLOW } = require("./draw");
 const { createTesla } = require("./tesla");
 const { createReader, reason } = require("./reader");
 const { createWindows } = require("./windows");
@@ -11,7 +11,7 @@ const POLL_MS = 60_000;
 // refuse the plugin as unexpected and restart it 30 seconds later.
 const START_MS = 500;
 const FRAME_MS = 700;
-const FLOW = { charging: "Charging", discharging: "Discharging" };
+const POWER = "com.danferd13.homebattery.power"; // the action that shows kilowatts
 
 const PROBLEMS = {
   cancelled: "The window was closed before sign-in finished.",
@@ -24,7 +24,7 @@ const PROBLEMS = {
 function start(argv, { reader, openWindow, closeWindow, exit = process.exit }) {
   const arg = (name) => argv[argv.indexOf(name) + 1];
   const ws = new WebSocket(`ws://127.0.0.1:${arg("-port")}`);
-  const shown = new Map(); // context -> "Keypad" or "Encoder"
+  const shown = new Map(); // context -> { dial, power, withPower }
   const pages = new Map(); // context -> action, for each open settings page
   let last = null;
   let running = false;
@@ -39,26 +39,28 @@ function start(argv, { reader, openWindow, closeWindow, exit = process.exit }) {
 
   const draw = (context) => {
     const view = describe(last);
-    if (shown.get(context) === "Encoder") {
+    const { dial, power, withPower } = shown.get(context);
+    if (dial) {
+      const flow = FLOW[view.flow];
+      const kw = view.word || view.kw === null ? "No data" : `${view.kw} kW`;
       const payload = {
-        title: view.note || FLOW[view.flow] || "Home battery",
-        value: view.word || `${view.shown}%`,
+        title: view.note || (flow && withPower ? `${flow} ${kw}` : flow) || (power ? "Idle" : "Home battery"),
+        value: view.word || (power ? kw : `${view.shown}%`),
         indicator: { value: view.shown || 0, bar_fill_c: view.color || COLORS.old },
       };
       send({ event: "setFeedback", context, payload });
     } else {
-      const image = "data:image/svg+xml;base64," + Buffer.from(svg(view, frame)).toString("base64");
+      const image = "data:image/svg+xml;base64," + Buffer.from(power ? powerSvg(view, frame) : svg(view, frame, withPower)).toString("base64");
       send({ event: "setImage", context, payload: { image, target: 0 } });
     }
   };
 
   const move = () => {
-    const keys = [...shown].filter(([, controller]) => controller !== "Encoder");
-    const moving = keys.length > 0 && Boolean(describe(last).flow);
+    const moving = [...shown.values()].some((key) => !key.dial) && Boolean(describe(last).flow);
     if (moving && !motion) {
       motion = setInterval(() => {
         frame = (frame + 1) % FRAMES;
-        for (const [context, controller] of shown) if (controller !== "Encoder") draw(context);
+        for (const [context, key] of shown) if (!key.dial) draw(context);
         move(); // stops when the reading gets old
       }, FRAME_MS);
       motion.unref();
@@ -132,10 +134,18 @@ function start(argv, { reader, openWindow, closeWindow, exit = process.exit }) {
   ws.on("message", (data) => {
     const { event, action, context, payload } = JSON.parse(data);
     if (event === "willAppear") {
-      shown.set(context, payload?.controller || "Keypad");
+      shown.set(context, {
+        dial: payload?.controller === "Encoder",
+        power: action === POWER,
+        withPower: action !== POWER && payload?.settings?.power === true,
+      });
       draw(context);
       move();
       poll();
+    } else if (event === "didReceiveSettings" && shown.has(context)) {
+      const key = shown.get(context);
+      key.withPower = !key.power && payload?.settings?.power === true;
+      draw(context);
     } else if (event === "willDisappear") {
       shown.delete(context);
       move();
