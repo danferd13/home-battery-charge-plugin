@@ -6,7 +6,9 @@ const os = require("node:os");
 const path = require("node:path");
 
 function createWindows(helperDir) {
-  function run(args, input, timeout) {
+  let open = null; // the sign-in window's process
+
+  function run(args, input, timeout, started = () => {}) {
     return new Promise((resolve, reject) => {
       const exe = path.join(process.env.SystemRoot || "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
       const script = path.join(helperDir, "helper.ps1");
@@ -14,6 +16,7 @@ function createWindows(helperDir) {
         windowsHide: true,
         timeout,
       });
+      started(child);
       let out = "";
       child.stdout.setEncoding("utf8");
       child.stdout.on("data", (chunk) => (out += chunk));
@@ -46,16 +49,27 @@ function createWindows(helperDir) {
     // A new, private browser profile each time, deleted afterwards.
     const profile = fs.mkdtempSync(path.join(os.tmpdir(), "home-battery-"));
     try {
-      const { ok, value } = await run(["window", "-Profile", profile], url, 20 * 60_000);
+      const { ok, value } = await run(
+        ["window", "-Profile", profile, "-Parent", String(process.pid)],
+        url,
+        20 * 60_000,
+        (child) => (open = child),
+      );
       if (ok) return value;
       if (value === "closed") return null;
       throw new Error(value === "webview2" ? "webview2" : "window");
+    } catch (error) {
+      if (open?.killed) return null; // closed from the settings, or left open too long
+      throw error;
     } finally {
+      open = null;
       fs.rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 }, () => {});
     }
   }
 
-  return { protect, unprotect, openWindow };
+  const closeWindow = () => open?.kill();
+
+  return { protect, unprotect, openWindow, closeWindow };
 }
 
 module.exports = { createWindows };

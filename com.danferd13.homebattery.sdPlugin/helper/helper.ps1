@@ -7,7 +7,7 @@
 
   Prints one line: "OK <answer>" or "FAIL <why>".
 #>
-param([Parameter(Mandatory)][ValidateSet('protect', 'unprotect', 'window')][string]$Do, [string]$Profile)
+param([Parameter(Mandatory)][ValidateSet('protect', 'unprotect', 'window')][string]$Do, [string]$Profile, [int]$Parent)
 
 $ErrorActionPreference = 'Stop'
 $text = [Console]::In.ReadToEnd().Trim()
@@ -69,7 +69,23 @@ try {
         if (-not $e.IsSuccess) { $script:answer = 'FAIL window'; $form.Close(); return }
         $web.CoreWebView2.add_LaunchingExternalUriScheme({ param($s, $e) $e.Cancel = $true; [void](& $finish $e.Uri) })
     })
-    $form.add_Shown({ $form.Activate() })
+    # The plugin starts this script hidden, so no console flashes up, and Windows then hides the
+    # first window it shows too. Showing it a second time works.
+    $script:shown = $false
+    $form.add_Shown({
+        if ($script:shown) { return }
+        $script:shown = $true
+        $form.Hide()
+        $form.Show()
+        $form.TopMost = $true   # in front of the Stream Deck app ...
+        $form.TopMost = $false  # ... but not stuck there
+        $form.Activate()
+    })
+    # Don't stay behind when the plugin is stopped or updated.
+    $timer = New-Object Windows.Forms.Timer
+    $timer.Interval = 2000
+    $timer.add_Tick({ if ($Parent -and -not (Get-Process -Id $Parent -ErrorAction SilentlyContinue)) { $form.Close() } })
+    $timer.Start()
     $web.Source = New-Object Uri($text)
     [Windows.Forms.Application]::Run($form)
     $web.Dispose()

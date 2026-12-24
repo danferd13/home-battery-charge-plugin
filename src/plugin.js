@@ -18,9 +18,10 @@ const PROBLEMS = {
   nobattery: "This Tesla account shows no Powerwall.",
   webview2: "Windows is missing the WebView2 Runtime. Install it from Microsoft, then try again.",
   window: "The sign-in window could not open.",
+  "Windows helper gave no answer": "The sign-in window could not open. Security software may be blocking Windows PowerShell.",
 };
 
-function start(argv, { reader, openWindow, exit = process.exit }) {
+function start(argv, { reader, openWindow, closeWindow, exit = process.exit }) {
   const arg = (name) => argv[argv.indexOf(name) + 1];
   const ws = new WebSocket(`ws://127.0.0.1:${arg("-port")}`);
   const shown = new Map(); // context -> "Keypad" or "Encoder"
@@ -148,6 +149,7 @@ function start(argv, { reader, openWindow, exit = process.exit }) {
     } else if (event === "sendToPlugin") {
       pages.set(context, action);
       if (payload?.do === "signin") signIn();
+      else if (payload?.do === "cancel") closeWindow();
       else if (payload?.do === "signout") signOut();
       else {
         tellPages();
@@ -164,7 +166,7 @@ if (require.main === module) {
   const windows = createWindows(path.join(__dirname, "..", "helper"));
   const dir = path.join(process.env.LOCALAPPDATA, "HomeBatteryCharge");
   const reader = createReader({ dir, tesla: createTesla(), vault: windows });
-  setTimeout(() => start(process.argv, { reader, openWindow: windows.openWindow }), START_MS);
+  setTimeout(() => start(process.argv, { reader, openWindow: windows.openWindow, closeWindow: windows.closeWindow }), START_MS);
 }
 
 module.exports = { start };

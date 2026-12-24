@@ -24,6 +24,8 @@ test("key, dial and settings page", async () => {
   const server = new WebSocketServer({ port: 0, host: "127.0.0.1" });
   await once(server, "listening");
   let state = { status: "signin" };
+  let opening = "x";
+  let closeWindow;
   let outcome = async () => ({ status: "cancelled" });
   const ok = { status: "ok", percent: 64, time: Date.now() / 1000 };
   const reader = {
@@ -32,7 +34,7 @@ test("key, dial and settings page", async () => {
     signOut: async () => (state = { status: "signin" }),
   };
   const argv = ["-port", String(server.address().port), "-pluginUUID", "P", "-registerEvent", "registerPlugin", "-info", "{}"];
-  start(argv, { reader, openWindow: async () => "x", exit: () => {} });
+  start(argv, { reader, openWindow: async () => opening, closeWindow: () => closeWindow(), exit: () => {} });
   const [ws] = await once(server, "connection");
   const got = [];
   let wake = () => {};
@@ -58,6 +60,13 @@ test("key, dial and settings page", async () => {
   tell({ event: "sendToPlugin", action: "A", context: "K", payload: { do: "signin" } });
   await until(page((p) => p.signingIn));
   await until(page((p) => /closed/.test(p.problem)));
+  let close;
+  opening = new Promise((r) => (close = r));
+  closeWindow = () => close(null);
+  tell({ event: "sendToPlugin", action: "A", context: "K", payload: { do: "signin" } });
+  await until(page((p) => p.signingIn));
+  tell({ event: "sendToPlugin", action: "A", context: "K", payload: { do: "cancel" } });
+  await until(page((p) => !p.signingIn && /closed/.test(p.problem)));
   outcome = async () => (state = ok);
   tell({ event: "keyDown", context: "K" }); // pressing a key that says "Sign in" also signs in
   await until((m) => m.event === "setFeedback" && m.payload.value === "64%");
@@ -105,7 +114,7 @@ test("the settings page asks until the plugin answers", (t) => {
   socket.onopen();
   t.mock.timers.tick(3000); // the plugin has not connected yet
   assert.deepEqual(sent.map((m) => m.event), ["registerPropertyInspector", ...Array(4).fill("sendToPlugin")]);
-  socket.onmessage({ data: JSON.stringify({ event: "sendToPropertyInspector", payload: { status: "signin" } }) });
+  socket.onmessage({ data: JSON.stringify({ event: "sendToPropertyInspector", payload: { status: "signin", signingIn: false } }) });
   t.mock.timers.tick(5000);
   assert.equal(sent.length, 5);
   assert.equal(elements.state.textContent, "Not signed in.");

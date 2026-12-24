@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 function render({ status, percent, flow, time, why, signingIn, problem }) {
   const signedIn = status === "ok" || status === "offline";
   let text = "Checking ...";
-  if (signingIn) text = "Finish signing in, in the window that opened.";
+  if (signingIn) text = "Finish signing in, in the window that opened. If you can't see it, press Cancel and try again.";
   else if (status === "ok") text = `Signed in. Charge ${Math.round(percent)}%${flow ? `, ${flow}` : ""}.`;
   else if (status === "offline")
     text =
@@ -15,8 +15,8 @@ function render({ status, percent, flow, time, why, signingIn, problem }) {
   else if (status === "signin") text = "Not signed in.";
   $("state").textContent = text;
   $("problem").textContent = problem || "";
-  $("signin").hidden = signedIn;
-  $("signin").disabled = signingIn;
+  $("signin").hidden = signedIn || signingIn;
+  $("cancel").hidden = !signingIn;
   $("signout").hidden = !signedIn || signingIn;
 }
 
@@ -41,5 +41,6 @@ window.connectElgatoStreamDeckSocket = (port, uuid, registerEvent, info, actionI
     render(message.payload);
   };
   $("signin").onclick = () => ask("signin");
+  $("cancel").onclick = () => ask("cancel");
   $("signout").onclick = () => ask("signout");
 };
